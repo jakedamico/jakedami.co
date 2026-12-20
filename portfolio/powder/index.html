@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>powder test · jakedami.co</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; background: #000; overflow: hidden; overscroll-behavior: none; }
+    body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+
+    /* main.js sizes the stage in whole cells; everything inside is placed in
+       cells too, so the drawn controls and the real ones line up. */
+    #stage { position: fixed; left: 0; top: 0; }
+    #field {
+      display: block; cursor: crosshair; touch-action: none;
+      image-rendering: crisp-edges; image-rendering: pixelated;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+
+    /* Everything that gives off light, drawn again at half size, blurred and
+       laid over the city so lit things have a halo. */
+    #glow {
+      position: absolute; left: 0; top: 0; pointer-events: none;
+      mix-blend-mode: screen; opacity: .55; filter: blur(calc(var(--cell, 2px) * 3.5));
+    }
+
+    /* The city's words are drawn in cells. These are the same words as real
+       text, for screen readers, search and copy. */
+    .mirror { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* A real link over each neon sign, a real button over each drawn word. */
+    #links a, #tools button {
+      position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+      color: transparent; font: 1px/1 monospace; overflow: hidden; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #links a:focus-visible, #tools button:focus-visible { outline: 1px dashed #f3f0e7; outline-offset: 1px; }
+    @media (hover: hover) {
+      #links a:hover { outline: var(--cell, 2px) solid rgba(243, 240, 231, .7); outline-offset: var(--cell, 2px); }
+      #tools button:hover { box-shadow: inset 0 calc(-1 * var(--cell, 3px)) var(--c, #96928a); }
+    }
+
+    /* Measured by main.js to keep the strip clear of the home indicator. */
+    #safe { position: fixed; left: 0; bottom: 0; width: 0; height: 0; padding-bottom: env(safe-area-inset-bottom); visibility: hidden; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="glow" aria-hidden="true"></canvas>
+    <header class="mirror">
+      <h1>Jake D'Amico</h1>
+      <p>building stuff.</p>
+    </header>
+    <nav id="links" aria-label="Elsewhere">
+      <a href="https://www.linkedin.com/in/jacobdamico/" target="_blank" rel="noopener">linkedin</a>
+      <a href="https://github.com/jakedamico" target="_blank" rel="noopener">github</a>
+      <a href="https://www.instagram.com/jaked.amico/" target="_blank" rel="noopener">instagram</a>
+    </nav>
+    <div id="tools" role="toolbar" aria-label="Draw with"></div>
+    <p id="note" class="mirror" aria-live="polite"></p>
+  </div>
+  <div id="safe"></div>
+
+  <!-- Bump ?v= on all six together: they depend on each other, and Safari
+       will otherwise pair a fresh one with a stale cached copy. -->
+  <script src="font.js?v=3"></script>
+  <script src="sim.js?v=3"></script>
+  <script src="elements.js?v=3"></script>
+  <script src="city.js?v=3"></script>
+  <script src="strip.js?v=3"></script>
+  <script src="main.js?v=3"></script>
+</body>
+</html>
