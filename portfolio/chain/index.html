@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>chain test · jakedami.co</title>
+  <meta name="description" content="building stuff.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #1d2556; }
+    body { touch-action: manipulation; -webkit-text-size-adjust: 100%; font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; }
+
+    #stage { position: fixed; inset: 0; }
+    #stage canvas {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    #fg { cursor: pointer; }
+    #fg.running { cursor: default; }
+
+    /* The page's words, as real text for screen readers and search. */
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+
+    /* A real link over each drawn sign; main.js moves it with the sign. */
+    #links a {
+      position: absolute; left: 0; top: 0; display: block; box-sizing: border-box;
+      color: transparent; font-size: 12px; text-decoration: none; overflow: hidden;
+      transform-origin: 50% 50%; border-radius: 6px;
+      -webkit-tap-highlight-color: rgba(255, 236, 200, 0.25);
+    }
+    #links a:focus-visible { outline: 2px solid #fff1d6; outline-offset: 2px; }
+    @media (hover: hover) { #links a:hover { background: rgba(255, 240, 210, 0.16); } }
+
+    /* Over the first domino: a real button to start the run from the keyboard. */
+    #start {
+      position: absolute; left: 0; top: 0; margin: 0; padding: 0; border: 0; border-radius: 50%;
+      background: none; color: transparent; font-size: 1px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    #start:focus-visible { outline: 2px solid #fff1d6; outline-offset: 2px; }
+
+    #reset {
+      position: absolute; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+      top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px);
+      background: rgba(27, 32, 72, 0.55); color: #fff1d6; cursor: pointer;
+      display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+      transition: opacity .35s ease, transform .35s ease, visibility 0s;
+    }
+    /* Faded out, then gone from the tab order too. */
+    #reset[hidden] { display: grid; opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.8);
+      transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; }
+    #reset:focus-visible { outline: 2px solid #fff1d6; outline-offset: 2px; }
+    #reset svg { width: 22px; height: 22px; }
+
+    #perf { position: fixed; left: 6px; bottom: 6px; font: 11px/1.35 ui-monospace, monospace; color: #fff;
+      background: rgba(0, 0, 0, .55); padding: 3px 6px; pointer-events: none; white-space: pre; z-index: 5; }
+
+    noscript div { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; color: #fff1d6; gap: 10px; }
+    noscript a { color: #ffc93c; }
+  </style>
+</head>
+<body>
+  <main id="stage">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="fg" aria-hidden="true"></canvas>
+    <h1 class="sr">Jake D'Amico</h1>
+    <p class="sr">building stuff.</p>
+    <nav id="links" aria-label="Links">
+      <a data-sign="linkedin" href="https://www.linkedin.com/in/jacobdamico/" target="_blank" rel="noopener">linkedin</a>
+      <a data-sign="github" href="https://github.com/jakedamico" target="_blank" rel="noopener">github</a>
+      <a data-sign="instagram" href="https://www.instagram.com/jaked.amico/" target="_blank" rel="noopener">instagram</a>
+    </nav>
+    <button id="start" type="button" aria-label="Start the domino run"></button>
+    <button id="reset" type="button" aria-label="Stand it all back up" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4.5v4h4"/>
+      </svg>
+    </button>
+  </main>
+  <div id="perf" hidden></div>
+  <noscript><div><strong>Jake D'Amico</strong><span>building stuff.</span>
+    <span><a href="https://www.linkedin.com/in/jacobdamico/">linkedin</a> · <a href="https://github.com/jakedamico">github</a> · <a href="https://www.instagram.com/jaked.amico/">instagram</a></span></div></noscript>
+
+  <!-- The scripts load one after another, and a refused one is tried again:
+       the local preview server (python -m http.server, on Windows) turns
+       connections away when several arrive at once. Bump V when any of them
+       changes, or Safari may pair a fresh one with a stale copy. -->
+  <script>
+    (function () {
+      var V = 4, files = ['physics', 'machine', 'paint', 'main'];
+      var k = 0, tries = 0;
+      (function next() {
+        if (k >= files.length) return;
+        var s = document.createElement('script');
+        s.src = files[k] + '.js?v=' + V;
+        s.onload = function () { k++; tries = 0; next(); };
+        s.onerror = function () { s.remove(); if (++tries < 6) setTimeout(next, 150 * tries); };
+        document.body.appendChild(s);
+      })();
+    })();
+  </script>
+</body>
+</html>
